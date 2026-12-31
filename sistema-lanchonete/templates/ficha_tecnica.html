@@ -1,0 +1,344 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha Técnica</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f6f8;
+    color: #24262b;
+}
+
+header {
+    background: #202124;
+    color: white;
+    padding: 22px 30px;
+    border-bottom: 4px solid #f47716;
+}
+
+header h1 { color: #ff8a26; margin: 0; }
+
+main {
+    max-width: 1150px;
+    margin: auto;
+    padding: 25px 20px;
+}
+
+.card {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+h2 { margin-top: 0; }
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+button {
+    background: #f47716;
+    color: white;
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 17px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover { background: #d9650d; }
+
+.btn-excluir { background: #c62828; }
+.btn-excluir:hover { background: #a51f1f; }
+
+.btn-secundario { background: #444; }
+.btn-secundario:hover { background: #222; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+th {
+    background: #202124;
+    color: white;
+}
+
+.linha-ingrediente {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+}
+
+.linha-ingrediente input,
+.linha-ingrediente select {
+    margin-bottom: 0;
+}
+
+.acoes {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.resumo {
+    background: #fff3e8;
+    border-left: 4px solid #f47716;
+    padding: 18px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.valor-total {
+    font-size: 25px;
+    font-weight: bold;
+    color: #d9650d;
+}
+
+.ingrediente-cadastro {
+    border: 1px solid #eee;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 12px;
+}
+
+.ingrediente-cadastro form {
+    margin: 0;
+}
+
+@media(max-width: 700px) {
+    .linha-ingrediente {
+        grid-template-columns: 1fr;
+    }
+
+    table {
+        font-size: 12px;
+    }
+
+    th, td {
+        padding: 7px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Ficha Técnica</h1>
+    <p>Cadastro de ingredientes, receitas e custos.</p>
+    <a href="/" style="color:white;text-decoration:none;">← Voltar ao painel</a>
+</header>
+
+<main>
+
+<section class="card">
+    <h2>1. Selecionar produto</h2>
+
+    <form method="get">
+        <label>Produto</label>
+
+        <select name="produto" required>
+            <option value="">Selecione um produto</option>
+
+            {% for produto in produtos %}
+            <option value="{{ produto.id }}"
+            {% if produto_selecionado and produto_selecionado.id == produto.id %}selected{% endif %}>
+                {{ produto.nome }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit">Abrir receita</button>
+    </form>
+</section>
+
+    
+
+{% if produto_selecionado %}
+
+<section class="card">
+    <h2>4. Montar receita</h2>
+
+    <p>Produto: <strong>{{ produto_selecionado.nome }}</strong></p>
+
+    <form method="post" id="formReceita">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="salvar_ficha">
+        <input type="hidden" name="produto_id" value="{{ produto_selecionado.id }}">
+
+        <div id="linhasIngredientes">
+
+            <div class="linha-ingrediente">
+                <div>
+                    <label>Ingrediente</label>
+                    <select name="ingrediente">
+                        <option value="">Selecione</option>
+                        {% for ingrediente in ingredientes %}
+                        <option value="{{ ingrediente.id }}">
+                            {{ ingrediente.nome }} ({{ ingrediente.get_unidade_display }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label>Quantidade</label>
+                    <input type="number" name="quantidade" step="0.001" min="0.001" placeholder="Ex.: 30">
+                </div>
+
+                <div>
+                    <button type="button" class="btn-excluir" onclick="removerLinha(this)">Remover linha</button>
+                </div>
+            </div>
+
+        </div>
+
+        <button type="button" class="btn-secundario" onclick="adicionarLinha()">
+            + Adicionar outro ingrediente
+        </button>
+
+        <button type="submit" style="margin-left:8px;">
+            Salvar receita e calcular custo
+        </button>
+    </form>
+</section>
+
+
+<section class="card">
+    <h2>5. Receita cadastrada</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Ingrediente</th>
+                <th>Quantidade</th>
+                <th>Custo</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in itens %}
+            <tr>
+                <td>{{ item.ingrediente.nome }}</td>
+
+                <td>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="editar_item">
+                        <input type="hidden" name="produto_id" value="{{ produto_selecionado.id }}">
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+
+                        <input
+                            type="number"
+                            name="quantidade"
+                            value="{{ item.quantidade }}"
+                            step="0.001"
+                            min="0.001"
+                            required
+                        >
+
+                        <button type="submit">Salvar</button>
+                    </form>
+                </td>
+
+                <td>R$ {{ item.custo_total|floatformat:2 }}</td>
+
+                <td>
+                    <form method="post" onsubmit="return confirm('Excluir este ingrediente somente desta receita?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="excluir_item">
+                        <input type="hidden" name="produto_id" value="{{ produto_selecionado.id }}">
+                        <input type="hidden" name="item_id" value="{{ item.id }}">
+
+                        <button type="submit" class="btn-excluir">
+                            Excluir
+                        </button>
+                    </form>
+                </td>
+            </tr>
+
+            {% empty %}
+            <tr>
+                <td colspan="4">Nenhum ingrediente nesta receita.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="resumo">
+        <strong>Custo total dos ingredientes:</strong>
+        <div class="valor-total">
+            R$ {{ produto_selecionado.custo|floatformat:2 }}
+        </div>
+    </div>
+</section>
+
+{% endif %}
+
+</main>
+
+<script>
+function adicionarLinha() {
+    const container = document.getElementById("linhasIngredientes");
+    const primeiraLinha = container.querySelector(".linha-ingrediente");
+    const novaLinha = primeiraLinha.cloneNode(true);
+
+    novaLinha.querySelector("select").selectedIndex = 0;
+    novaLinha.querySelector("input").value = "";
+
+    container.appendChild(novaLinha);
+}
+
+function removerLinha(botao) {
+    const container = document.getElementById("linhasIngredientes");
+    const linhas = container.querySelectorAll(".linha-ingrediente");
+
+    if (linhas.length > 1) {
+        botao.closest(".linha-ingrediente").remove();
+    } else {
+        linhas[0].querySelector("select").selectedIndex = 0;
+        linhas[0].querySelector("input").value = "";
+    }
+}
+</script>
+
+</body>
+</html>
+```

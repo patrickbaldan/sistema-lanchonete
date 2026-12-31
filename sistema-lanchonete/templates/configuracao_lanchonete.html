@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Configuração da lanchonete</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f5f6f8; margin: 0; }
+        main { max-width: 500px; margin: 40px auto; padding: 24px; background: white; border-radius: 14px; }
+        input, button { width: 100%; box-sizing: border-box; padding: 12px; margin-top: 10px; border-radius: 8px; }
+        input { border: 1px solid #ccc; }
+        button { background: #f47716; color: white; border: 0; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Nome da lanchonete</h1>
+        <form method="post">
+            {% csrf_token %}
+            <label for="nome">Nome exibido no sistema</label>
+            <input id="nome" name="nome" value="{{ config.nome }}" maxlength="150" required>
+            <button type="submit">Salvar nome</button>
+        </form>
+        <p><a href="{% url 'painel' %}">Voltar ao painel</a></p>
+    </main>
+</body>
+</html>

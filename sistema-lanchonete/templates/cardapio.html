@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Cardápio - Lanchonete</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #24262b;
+        }
+        header {
+            background: #202124;
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        header strong { color: #ff8a26; font-size: 24px; }
+        header a { color: white; text-decoration: none; }
+        main { max-width: 1100px; margin: auto; padding: 28px; }
+        h1 { margin: 0 0 8px; }
+        .sub { color: #666; }
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+        .campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+        label { display: block; font-weight: bold; margin-bottom: 8px; }
+        input:not([type="checkbox"]) {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .ativo { margin-top: 16px; }
+        .ativo label { display: inline; }
+        button {
+            margin-top: 20px;
+            background: #f47716;
+            color: white;
+            border: 0;
+            border-radius: 10px;
+            padding: 14px 24px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover { background: #d96208; }
+        .tabela { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 14px 10px; text-align: left; }
+        th { background: #f5f6f8; }
+        td { border-bottom: 1px solid #eee; }
+        .erro { color: #b42318; }
+        @media (max-width: 600px) {
+            main { padding: 16px; }
+            .card { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <strong>Lanchonete</strong>
+        <a href="/">Voltar ao painel</a>
+    </header>
+    <main>
+        <h1>Cadastro de Produtos</h1>
+        <p class="sub">Cadastre os produtos e preços de venda.</p>
+
+        <section class="card">
+            <h2>Novo produto</h2>
+            <form method="post" enctype="multipart/form-data" novalidate>
+            
+                {{ form.errors }}
+                {% csrf_token %}
+                <div class="campos">
+                    <div>
+                        <label for="{{ form.nome.id_for_label }}">Nome</label>
+                        {{ form.nome }}
+                        <div class="erro">{{ form.nome.errors }}</div>
+                    </div>
+                    <div>
+                        <label for="{{ form.categoria.id_for_label }}">Categoria</label>
+                        {{ form.categoria }}
+                        <div class="erro">{{ form.categoria.errors }}</div>
+                    </div>
+                    <div>
+                        <label for="{{ form.preco.id_for_label }}">Preço (R$)</label>
+                        {{ form.preco }}
+                        <div class="erro">{{ form.preco.errors }}</div>
+                    </div>
+                    <div>
+    <label for="{{ form.custo.id_for_label }}">Custo unitário (R$)</label>
+    {{ form.custo }}
+    <div class="erro">{{ form.custo.errors }}</div>
+</div>
+<div>
+    <label for="{{ form.margem_desejada.id_for_label }}">Margem desejada (%)</label>
+    {{ form.margem_desejada }}
+    <div class="erro">{{ form.margem_desejada.errors }}</div>
+</div>
+                </div>
+                <div>
+    <label for="{{ form.foto.id_for_label }}">Foto do produto</label>
+    {{ form.foto }}
+    <div class="erro">{{ form.foto.errors }}</div>
+</div>
+                <div class="ativo">
+                    {{ form.ativo }}
+                    <label for="{{ form.ativo.id_for_label }}">Produto ativo</label>
+                </div>
+                <div class="erro">{{ form.non_field_errors }}</div>
+                <button type="submit">Salvar</button>
+            </form>
+        </section>
+
+        <section class="card">
+            <h2>Produtos cadastrados</h2>
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto</th>
+                            <th>Categoria</th>
+                            <th>Preço</th>
+                            <th>Preço sugerido</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                      </tr>
+</thead>
+<tbody>
+    {% for produto in produtos %}
+    <tr>
+        <td>
+            <div style="display: flex; align-items: center; gap: 12px;">
+                {% if produto.foto %}
+                    <img src="{{ produto.foto.url }}"
+                         alt="{{ produto.nome }}"
+                         style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                {% endif %}
+                <span>{{ produto.nome }}</span>
+            </div>
+        </td>
+
+        <td>{{ produto.categoria }}</td>
+        <td>R$ {{ produto.preco|floatformat:2 }}</td>
+
+        <td>
+            {% if produto.preco_sugerido != None %}
+                R$ {{ produto.preco_sugerido|floatformat:2 }}
+            {% else %}
+                —
+            {% endif %}
+        </td>
+
+        <td>{% if produto.ativo %}Ativo{% else %}Inativo{% endif %}</td>
+
+        <td>
+            <a href="{% url 'editar_produto' produto.id %}" class="botao-editar">
+                Editar
+            </a>
+        </td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="6">Nenhum produto cadastrado.</td>
+    </tr>                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

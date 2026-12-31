@@ -1,0 +1,326 @@
+
+{% extends "painel.html" %}
+
+{% block content %}
+
+<style>
+.entrega-container {
+    max-width: 1100px;
+    margin: 20px auto;
+    color: #252525;
+}
+
+.entrega-titulo {
+    font-size: 27px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.entrega-subtitulo {
+    color: #777;
+    margin-bottom: 25px;
+}
+
+.entrega-card {
+    background: #fff;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px rgba(0,0,0,.06);
+    margin-bottom: 25px;
+}
+
+.entrega-card h2 {
+    font-size: 19px;
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.entrega-form {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.entrega-campo label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.entrega-campo input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.entrega-campo input:focus {
+    outline: none;
+    border-color: #ff6a00;
+}
+
+.entrega-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    font-size: 14px;
+}
+
+.entrega-btn-principal {
+    background: #ff6a00;
+    color: white;
+}
+
+.entrega-btn-editar {
+    background: #e8f1ff;
+    color: #1762b3;
+}
+
+.entrega-btn-excluir {
+    background: #ffeded;
+    color: #c62828;
+}
+
+.entrega-tabela {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.entrega-tabela th {
+    background: #f7f7f7;
+    color: #666;
+    text-align: left;
+    padding: 14px;
+    font-size: 13px;
+}
+
+.entrega-tabela td {
+    padding: 15px 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.entrega-status {
+    background: #e5f7eb;
+    color: #16803c;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.entrega-acoes {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.entrega-acoes form {
+    margin: 0;
+}
+
+.entrega-vazio {
+    text-align: center;
+    color: #888;
+    padding: 30px !important;
+}
+
+@media (max-width: 700px) {
+    .entrega-form {
+        grid-template-columns: 1fr;
+    }
+
+    .entrega-card {
+        padding: 16px;
+    }
+
+    .entrega-tabela th,
+    .entrega-tabela td {
+        padding: 10px 7px;
+        font-size: 12px;
+    }
+
+    .entrega-acoes {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+/* Tabela mais compacta */
+.entrega-tabela th {
+    padding: 9px 12px;
+    font-size: 12px;
+}
+
+.entrega-tabela td {
+    padding: 9px 12px;
+    font-size: 13px;
+    line-height: 1.2;
+}
+
+.entrega-status {
+    padding: 4px 9px;
+    font-size: 11px;
+}
+
+.entrega-btn {
+    padding: 7px 12px;
+    font-size: 12px;
+}
+
+.entrega-acoes {
+    gap: 5px;
+}
+
+.entrega-card {
+    padding: 18px;
+}
+</style>
+
+<div class="entrega-container">
+
+    <h1 class="entrega-titulo">Taxas de entrega</h1>
+    <p class="entrega-subtitulo">
+        Gerencie os bairros atendidos e os valores de entrega.
+    </p>
+
+    <div class="entrega-card">
+
+        <h2>
+            {% if bairro_edicao %}
+                Editar bairro
+            {% else %}
+                Cadastrar novo bairro
+            {% endif %}
+        </h2>
+
+        <form method="POST" class="entrega-form">
+            {% csrf_token %}
+
+            {% if bairro_edicao %}
+                <input type="hidden" name="bairro_id"
+                       value="{{ bairro_edicao.id }}">
+            {% endif %}
+
+            <div class="entrega-campo">
+                <label>Nome do bairro</label>
+                <input
+                    type="text"
+                    name="bairro"
+                    value="{{ bairro_edicao.bairro|default:'' }}"
+                    placeholder="Digite o nome do bairro"
+                    required
+                >
+            </div>
+
+            <div class="entrega-campo">
+                <label>Taxa de entrega (R$)</label>
+                <input
+                    type="number"
+                    name="taxa"
+                    step="0.01"
+                    min="0"
+                    value="{{ bairro_edicao.taxa|default:'' }}"
+                    placeholder="0,00"
+                    required
+                >
+            </div>
+
+            <button type="submit"
+                    class="entrega-btn entrega-btn-principal">
+                {% if bairro_edicao %}
+                    Salvar alterações
+                {% else %}
+                    + Cadastrar bairro
+                {% endif %}
+            </button>
+        </form>
+
+        {% if bairro_edicao %}
+            <p style="margin-top:15px;">
+                <a href="{% url 'taxas_entrega' %}">
+                    Cancelar edição
+                </a>
+            </p>
+        {% endif %}
+
+    </div>
+
+    <div class="entrega-card">
+
+        <h2>Bairros cadastrados</h2>
+
+        <table class="entrega-tabela">
+            <thead>
+                <tr>
+                    <th>Bairro</th>
+                    <th>Taxa</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for bairro in bairros %}
+                <tr>
+                    <td><strong>{{ bairro.bairro }}</strong></td>
+
+                    <td>R$ {{ bairro.taxa }}</td>
+
+                    <td>
+                        {% if bairro.ativo %}
+                            <span class="entrega-status">Ativo</span>
+                        {% else %}
+                            <span class="entrega-status"
+                                  style="background:#fff0d9;color:#a65b00;">
+                                Pendente
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="entrega-acoes">
+
+                            <a class="entrega-btn entrega-btn-editar"
+                               href="{% url 'taxas_entrega' %}?editar={{ bairro.id }}">
+                                Editar
+                            </a>
+
+                            <form method="POST"
+                                  onsubmit="return confirm('Deseja realmente excluir este bairro?');">
+                                {% csrf_token %}
+                                <input type="hidden" name="acao"
+                                       value="excluir">
+                                <input type="hidden" name="bairro_id"
+                                       value="{{ bairro.id }}">
+
+                                <button type="submit"
+                                        class="entrega-btn entrega-btn-excluir">
+                                    Excluir
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="entrega-vazio">
+                        Nenhum bairro cadastrado.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

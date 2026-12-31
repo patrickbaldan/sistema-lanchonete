@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ingredientes - Lanchonete</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #24262b;
+        }
+
+        header {
+            background: #202124;
+            padding: 20px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header strong {
+            color: #ff8a26;
+            font-size: 24px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 28px;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            margin-top: 20px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #f47716;
+            color: white;
+            border: 0;
+            border-radius: 10px;
+            padding: 14px 24px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .acoes {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .acoes form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .acoes button {
+            margin-top: 0;
+            padding: 9px 14px;
+            font-size: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 14px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th { background: #f5f6f8; }
+
+        .tabela { overflow-x: auto; }
+        .erro { color: #b42318; }
+
+        @media (max-width: 600px) {
+            main { padding: 16px; }
+            .card { padding: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>Lanchonete</strong>
+    <a href="/">Voltar ao painel</a>
+</header>
+
+<main>
+    <h1>Ingredientes</h1>
+    <p>Cadastre os ingredientes e seus custos de compra.</p>
+
+    <section class="card">
+        <h2>
+            {% if ingrediente_editar %}
+                Editar ingrediente: {{ ingrediente_editar.nome }}
+            {% else %}
+                Novo ingrediente
+            {% endif %}
+        </h2>
+
+            <div class="campos">
+                <div>
+                    <label>Nome do ingrediente</label>
+                    {{ form.nome }}
+                    <label>Forma de compra</label>
+                    {{ form.forma_compra }}
+                    <div class="erro">{{ form.nome.errors }}</div>
+                </div>
+
+                <div>
+                    <label>Unidade de consumo</label>
+                    {{ form.unidade }}
+                    <div class="erro">{{ form.unidade.errors }}</div>
+                </div>
+
+                <div>
+                    <label>Quantidade total que veio na compra</label>
+                    {{ form.quantidade_compra }}
+                    <div class="erro">{{ form.quantidade_compra.errors }}</div>
+                </div>
+
+                <div>
+                    <label>Custo total da compra (R$)</label>
+                    {{ form.custo_compra }}
+                    <div class="erro">{{ form.custo_compra.errors }}</div>
+                </div>
+            </div>
+
+            <div class="erro">{{ form.non_field_errors }}</div>
+
+            <button type="submit">
+            {% if ingrediente_editar %}
+                Salvar alterações
+            {% else %}
+                Salvar ingrediente
+            {% endif %}
+        </button>
+        {% if ingrediente_editar %}
+            <a href="{% url 'ingredientes' %}">Cancelar edição</a>
+        {% endif %}
+        </form>
+    </section>
+
+    <section class="card">
+        <h2>Ingredientes cadastrados</h2>
+
+        <div class="tabela">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ingrediente</th>
+                        <th>Forma de compra</th>
+                        <th>Unidade</th>
+                        <th>Quantidade comprada</th>
+                        <th>Custo da compra</th>
+                        <th>Custo por unidade</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+    {% for ingrediente in ingredientes %}
+<tr>
+    <td>{{ ingrediente.nome }}</td>
+    <td>{{ ingrediente.forma_compra }}</td>
+    <td>{{ ingrediente.get_unidade_display }}</td>
+    <td>{{ ingrediente.quantidade_compra }}</td>
+    <td>R$ {{ ingrediente.custo_compra|floatformat:2 }}</td>
+    <td>R$ {{ ingrediente.custo_unitario|floatformat:4 }}</td>
+
+    <td>
+        <div class="acoes">
+            <a href="{% url 'ingredientes' %}?editar={{ ingrediente.id }}"
+               class="botao-editar">
+                Editar
+            </a>
+
+            <form method="post" onsubmit="return confirm('Deseja excluir este ingrediente?');">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="excluir">
+                <input type="hidden" name="ingrediente_id" value="{{ ingrediente.id }}">
+                <button type="submit" style="background:#dc3545;">Excluir</button>
+            </form>
+        </div>
+    </td>
+</tr>
+{% empty %}
+<tr>
+    <td colspan="7">Nenhum ingrediente cadastrado.</td>
+</tr>
+{% endfor %}

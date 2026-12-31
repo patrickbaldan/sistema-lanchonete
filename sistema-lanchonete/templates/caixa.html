@@ -1,0 +1,84 @@
+
+{% extends "painel.html" %}
+
+{% block content %}
+<div class="conteudo">
+    <h1>Controle de Caixa</h1>
+    <p>Abertura e fechamento do caixa diário.</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alerta">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    {% if caixa %}
+        <div class="card">
+            <h2>Caixa aberto</h2>
+            <p><strong>Abertura:</strong> {{ caixa.aberto_em|date:"d/m/Y H:i" }}</p>
+            <p><strong>Valor inicial:</strong> R$ {{ caixa.valor_abertura }}</p>
+
+            <h3>Fechamento</h3>
+            <form method="post" action="{% url 'fechar_caixa' %}">
+                {% csrf_token %}
+                <label>Valor contado no caixa (R$)</label>
+                <input type="number" name="valor_fechamento"
+                       step="0.01" min="0" required>
+                <button type="submit">Fechar caixa</button>
+            </form>
+        </div>
+    {% else %}
+        <div class="card">
+            <h2>Nenhum caixa aberto</h2>
+            <form method="post" action="{% url 'abrir_caixa' %}">
+                {% csrf_token %}
+                <label>Valor inicial do caixa (R$)</label>
+                <input type="number" name="valor_abertura"
+                       step="0.01" min="0" value="0" required>
+                <button type="submit">Abrir caixa</button>
+            </form>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.conteudo {
+    padding: 30px;
+}
+.conteudo h1 {
+    color: #ff6a00;
+}
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 550px;
+    margin-top: 25px;
+    box-shadow: 0 3px 15px #00000012;
+}
+.card input {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 20px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+.card button {
+    background: #ff6a00;
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.alerta {
+    padding: 12px;
+    margin-top: 15px;
+    background: #fff3e8;
+    border-radius: 7px;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Painel da Lanchonete</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #24262b;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        aside {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: #202124;
+    color: white;
+    padding: 28px 16px;
+    overflow-y: auto;
+    flex-shrink: 0;
+}
+        .marca {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ff8a26;
+            margin-bottom: 32px;
+        }
+        nav a, nav span {
+            display: block;
+            padding: 14px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            color: #ddd;
+            text-decoration: none;
+        }
+        nav .ativo { background: #f47716; color: white; }
+        nav a:hover { background: #383a3d; }
+        main {
+            flex: 1;
+            min-width: 0;
+            height: 100vh;
+            margin-left: 240px;
+            padding: 32px;
+            overflow-y: auto;
+        }
+        h1 { margin: 0 0 8px; }
+        .sub { color: #666; margin-bottom: 28px; }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+        }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+        .card p { color: #666; margin: 0 0 12px; }
+        .card strong { font-size: 28px; }
+        .vendas { border-top: 4px solid #f47716; }
+        .atalhos { margin-top: 32px; }
+        @media (max-width: 700px) {
+            body { flex-direction: column; }
+            aside { width: 100%; }
+            nav { display: flex; flex-wrap: wrap; }
+            main { padding: 20px; }
+        }
+        .menu-grupo {
+    margin-bottom: 6px;
+}
+
+.submenu {
+    margin-left: 12px;
+    padding-left: 10px;
+    border-left: 2px solid #f47716;
+}
+
+.submenu a {
+    padding: 10px 14px;
+    font-size: 14px;
+}
+
+.submenu {
+    display: none;
+}
+
+.menu-grupo.aberto .submenu {
+    display: block;
+}
+
+.menu-grupo > a {
+    cursor: pointer;
+}
+    </style>
+</head>
+<body>
+    <aside>
+        <div class="marca">{{ config.nome|default:"Lanchonete" }}</div>
+        <nav>
+            <a class="ativo" href="/">Visão geral</a>
+            <!-- VENDAS E PEDIDOS -->
+<div class="menu-grupo">
+    <a href="javascript:void(0)" onclick="this.parentElement.classList.toggle('aberto')">
+        Vendas e Pedidos ▼
+    </a>
+
+    <div class="submenu">
+        <a href="{% url 'novo_pedido' %}">Novo pedido</a>
+        <a href="{% url 'lista_pedidos' %}">Todos os pedidos</a>
+        <a href="/pedidos/cozinha/">Cozinha</a>
+        <a href="/caixa/">Caixa</a>
+        
+        <a href="#">Histórico de vendas</a>
+    </div>
+</div>
+            
+            <div class="menu-grupo">
+    <a href="javascript:void(0)" onclick="this.parentElement.classList.toggle('aberto')">
+    Cardápio ▼
+</a>
+    <div class="submenu">
+        <a href="{% url 'cardapio' %}">Produtos</a>
+        <a href="{% url 'ingredientes' %}">Ingredientes</a>
+        <a href="{% url 'ficha_tecnica' %}">Ficha técnica</a>
+    </div>
+</div>
+<!-- CADASTROS -->
+<div class="menu-grupo">
+    <a href="javascript:void(0)" onclick="this.parentElement.classList.toggle('aberto')">
+        Cadastros ▼
+    </a>
+
+    <div class="submenu">
+        <a href="{% url 'fornecedores' %}">🟠 Fornecedores</a>
+        <a href="{% url 'clientes' %}">🟠 Clientes</a>
+        <a href="{% url 'cadastro_produtos' %}">🟠 Produtos</a>
+    </div>
+</div>
+            
+            <!-- FINANCEIRO -->
+<div class="menu-grupo">
+    <a href="javascript:void(0)" onclick="this.parentElement.classList.toggle('aberto')">
+        Financeiro ▼
+    </a>
+
+    <div class="submenu">
+        <a href="#">Visão financeira</a>
+        <a href="{% url 'compras' %}">Compras</a>
+        <a href="#">Contas a pagar</a>
+        <a href="#">Contas a receber</a>
+        <a href="{% url 'taxas_entrega' %}">Taxas de entrega</a>
+        <a href="#">Fluxo de caixa</a>
+        <a href="#">Relatórios financeiros</a>
+    </div>
+</div>
+
+<!-- ESTOQUE -->
+<div class="menu-grupo">
+    <a href="javascript:void(0)" onclick="this.parentElement.classList.toggle('aberto')">
+        Estoque ▼
+    </a>
+
+    <div class="submenu">
+        <a href="#">Estoque de ingredientes</a>
+        <a href="#">Entradas</a>
+        <a href="#">Saídas</a>
+        <a href="#">Estoque mínimo</a>
+    </div>
+</div>
+
+<a href="{% url 'configuracao_lanchonete' %}">
+    Configuração da lanchonete
+</a>
+        </nav>
+    </aside>
+    <main>
+        {% block content %}
+        <h1>Visão geral</h1>
+        <p class="sub">Acompanhe o movimento da lanchonete.</p>
+        <section class="cards">
+            <div class="card vendas">
+                <p>Vendas hoje</p>
+                <strong>R$ {{ vendas_hoje|floatformat:2 }}</strong>
+            </div>
+            <div class="card">
+                <p>Em preparo</p>
+                <strong>0</strong>
+            </div>
+            <div class="card">
+                <p>Pedidos prontos</p>
+                <strong>0</strong>
+            </div>
+        </section>
+        <section class="atalhos">
+            <h2>Pedidos recentes</h2>
+            {% for pedido in pedidos %}
+    <div class="card" style="margin-bottom: 12px;">
+        <strong>Pedido #{{ pedido.id }}</strong>
+        <p>Tipo: {{ pedido.get_tipo_display }}</p>
+        <p>Status: {{ pedido.get_status_display }}</p>
+        <p>Total: R$ {{ pedido.total|floatformat:2 }}</p>
+        {% if pedido.status != "finalizado" and pedido.status != "cancelado" %}
+    <form method="post" action="{% url 'finalizar_pedido' pedido.id %}">
+        {% csrf_token %}
+        <button type="submit" style="background: #f47716; color: white; border: 0; padding: 10px 16px; border-radius: 8px; cursor: pointer;">
+            Finalizar pedido
+        </button>
+    </form>
+{% endif %}
+    </div>
+{% empty %}
+    <div class="card">Nenhum pedido cadastrado.</div>
+{% endfor %}
+        </section>
+        {% endblock %}
+    </main>
+</body>
+</html>

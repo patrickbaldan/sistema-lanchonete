@@ -1,0 +1,689 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cardápio | Chimelo Lanches</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            color: #222;
+        }
+
+        header {
+            background: #171717;
+            color: white;
+            padding: 25px 18px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #ff6a00;
+            font-size: 27px;
+        }
+
+        header p {
+            margin: 8px 0 0;
+            color: #ccc;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        h2 {
+            margin-bottom: 18px;
+        }
+
+        .produtos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .produto {
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 3px 12px #00000010;
+        }
+
+        .produto img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .sem-foto {
+            height: 165px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eee;
+            color: #888;
+        }
+
+        .produto-info {
+            padding: 15px;
+        }
+
+        .produto-info h3 {
+            margin: 0 0 7px;
+            font-size: 17px;
+        }
+
+        .categoria {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .preco {
+            color: #e85d00;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            padding: 12px;
+            font-weight: bold;
+        }
+
+        .adicionar {
+            width: 100%;
+            background: #ff6a00;
+            color: white;
+        }
+
+   .carrinho {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    width: 340px;
+    max-width: calc(100% - 30px);
+    max-height: 70vh;
+    overflow-y: auto;
+    background: white;
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 5px 30px #0005;
+}
+
+.item-carrinho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.quantidade button {
+    background: #eee;
+    padding: 4px 8px;
+}
+
+.total {
+    font-size: 19px;
+    font-weight: bold;
+    text-align: right;
+    margin: 10px 0;
+}
+
+        .campo {
+    margin-bottom: 7px;
+}
+
+.campo label {
+    display: block;
+    margin-bottom: 3px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+.campo textarea {
+    min-height: 45px;
+    height: 45px;
+    resize: vertical;
+}
+
+.enviar {
+    width: 100%;
+    background: #168b45;
+    color: white;
+    font-size: 15px;
+    padding: 10px;
+}
+
+.vazio {
+    color: #888;
+    text-align: center;
+    padding: 15px 0;
+}
+        @media (max-width: 480px) {
+            .produtos {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .produto img,
+            .sem-foto {
+                height: 125px;
+            }
+
+            .produto-info {
+                padding: 11px;
+            }
+
+            .produto-info h3 {
+                font-size: 15px;
+            }
+        }
+#botao-carrinho {
+    position: static;
+    background: #ff6a00;
+    color: white;
+    padding: 8px 10px;
+    border-radius: 30px;
+    box-shadow: 0 4px 15px #0004;
+    font-size: 12px;
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+}
+
+#contador-carrinho {
+    background: white;
+    color: #ff6a00;
+    border-radius: 50%;
+    padding: 4px 8px;
+    margin-left: 6px;
+}
+
+.carrinho {
+    scroll-margin-top: 20px;
+}
+@media (max-width: 600px) {
+    .carrinho {
+        width: calc(100% - 20px);
+        max-width: none;
+        right: 10px;
+        top: 50%;
+        max-height: 85vh;
+        padding: 18px;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+<header style="position:relative;">
+
+    <h1>Chimelo Lanches</h1>
+    <p>Faça seu pedido sem sair de casa!</p>
+
+    <div style="position:absolute; right:20px; top:50%; transform:translateY(-50%); display:flex; gap:8px; align-items:center;">
+
+        <button id="botao-carrinho" onclick="abrirCarrinho()">
+            🛒 Meu carrinho
+            <span id="contador-carrinho">0</span>
+        </button>
+
+        <a href="{% url 'acompanhar_pedido' %}"
+           id="botao-acompanhar"
+           style="background:#ff6a00; color:white; padding:8px 12px; border-radius:20px; text-decoration:none; font-size:12px; white-space:nowrap;">
+            Acompanhar pedido
+        </a>
+
+    </div>
+
+</header>
+
+<div class="container">
+
+    <h2>Nosso cardápio</h2>
+
+    <div class="produtos">
+        {% for produto in produtos %}
+        <div class="produto">
+            {% if produto.foto %}
+                <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}">
+            {% else %}
+                <div class="sem-foto">Sem foto</div>
+            {% endif %}
+
+            <div class="produto-info">
+                <h3>{{ produto.nome }}</h3>
+                <div class="categoria">{{ produto.categoria }}</div>
+
+                <div class="preco">
+                    R$ {{ produto.preco|floatformat:2 }}
+                </div>
+
+                <button class="adicionar"
+                    onclick="adicionar('{{ produto.id }}', '{{ produto.nome|escapejs }}', '{{ produto.preco }}')">
+                    Adicionar
+                </button>
+            </div>
+        </div>
+        {% empty %}
+        <p>Nenhum produto disponível no momento.</p>
+        {% endfor %}
+    </div>
+ 
+ 
+  
+
+<div class="carrinho" id="painel-carrinho" style="display:none;">
+
+    <h2>Seu pedido</h2>
+
+    <div id="itens-carrinho">
+        <div class="vazio">Seu carrinho está vazio.</div>
+    </div>
+
+    <div class="total">
+        Total: R$ <span id="total">0,00</span>
+    </div>
+
+    <button class="adicionar"
+        onclick="mostrarDadosCliente()"
+        style="font-size:12px; padding:8px 5px;">
+    Finalizar compra
+</button>
+
+    <div id="dados-cliente" style="display:none;">
+
+    <h2>Seus dados</h2>
+
+    <div class="campo">
+        <label>Seu nome</label>
+        <input type="text" id="nome" placeholder="Digite seu nome">
+    </div>
+
+    <div class="campo">
+        <label>Telefone</label>
+        <input type="tel" id="telefone" placeholder="(17) 99999-9999">
+    </div>
+
+    <div class="campo">
+        <label>Endereço de entrega</label>
+        <textarea id="endereco" placeholder="Rua, número, bairro e complemento"></textarea>
+    </div>
+    <div class="campo">
+    <label>CEP de entrega</label>
+    <input
+        type="text"
+        id="cep"
+        placeholder="Digite seu CEP"
+        maxlength="9"
+        inputmode="numeric"
+    >
+</div>
+
+<div id="aviso-entrega" style="font-size:14px; margin-bottom:8px;"></div>
+
+    <!-- PAGAMENTO E TROCO -->
+    <div style="display:flex; gap:10px; align-items:flex-start;">
+
+        <div class="campo" style="flex:1; min-width:0;">
+            <label>Forma de pagamento</label>
+            <select id="pagamento" required
+                onchange="document.getElementById('campo-troco').style.display = this.value === 'Dinheiro' ? 'block' : 'none';">
+                <option value="">Selecione</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Pix">Pix</option>
+                <option value="Cartão de crédito">Cartão de crédito</option>
+                <option value="Cartão de débito">Cartão de débito</option>
+            </select>
+        </div>
+
+        <div class="campo" id="campo-troco" style="flex:1; min-width:0; display:none;">
+            <label>Precisa de troco?</label>
+            <select id="precisa-troco"
+                onchange="document.getElementById('valor-troco').style.display = this.value === 'Sim' ? 'block' : 'none';">
+                <option value="Não">Não</option>
+                <option value="Sim">Sim</option>
+            </select>
+
+            <div id="valor-troco" style="display:none; margin-top:5px;">
+                <label>Troco para quanto?</label>
+                <input type="number" id="troco" step="0.01" min="0"
+                       placeholder="Ex.: 50,00">
+            </div>
+        </div>
+
+    </div>
+
+    <!-- BOTÕES LADO A LADO -->
+    <div style="display:flex; gap:8px; margin-top:8px;">
+
+       <button type="button" class="adicionar"
+        style="flex:1; margin:0; padding:8px 5px; font-size:12px;"
+        onclick="finalizarCompra()">
+    FINALIZAR COMPRA
+</button>
+
+<button type="button" class="enviar"
+        style="flex:1; margin:0; padding:8px 5px; font-size:12px;"
+        onclick="enviarPedidoWhatsApp()">
+    ENVIAR PELO WHATSAPP
+</button>
+
+    </div>
+
+</div>
+<script>
+    let taxaEntregaAtual = 0;
+
+document.getElementById("cep").addEventListener("blur", async function() {
+    const cep = this.value.replace(/\D/g, "");
+    const aviso = document.getElementById("aviso-entrega");
+
+    taxaEntregaAtual = 0;
+    atualizarCarrinho();
+
+    if (cep.length !== 8) {
+        aviso.textContent = "Digite um CEP válido.";
+        return;
+    }
+
+    const dados = new URLSearchParams();
+    dados.append("cep", cep);
+
+    try {
+        const resposta = await fetch("/pedidos/consultar-taxa/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            body: dados
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            aviso.textContent = resultado.erro;
+            return;
+        }
+
+        taxaEntregaAtual = parseFloat(resultado.taxa);
+        atualizarCarrinho();
+
+        aviso.textContent = "Taxa de entrega: R$ " +
+            taxaEntregaAtual.toFixed(2).replace(".", ",");
+
+    } catch (erro) {
+        aviso.textContent = "Não foi possível consultar a taxa de entrega.";
+    }
+});
+    let carrinho = [];
+    function abrirCarrinho() {
+    let painel = document.getElementById("painel-carrinho");
+
+    if (painel.style.display === "none") {
+        painel.style.display = "block";
+        painel.scrollIntoView({ behavior: "smooth" });
+    } else {
+        painel.style.display = "none";
+    }
+}
+function adicionar(id, nome, preco) {
+    let item = carrinho.find(p => p.id === id);
+
+    if (item) {
+        item.quantidade++;
+    } else {
+        carrinho.push({
+            id: id,
+            nome: nome,
+            preco: Number(String(preco).replace(",", ".")),
+            quantidade: 1
+        });
+    }
+
+    atualizarCarrinho();
+}
+
+function alterarQuantidade(id, valor) {
+    let item = carrinho.find(p => p.id === id);
+
+    if (!item) return;
+
+    item.quantidade += valor;
+
+    if (item.quantidade <= 0) {
+        carrinho = carrinho.filter(p => p.id !== id);
+    }
+
+    atualizarCarrinho();
+}
+
+function atualizarCarrinho() {
+    let area = document.getElementById("itens-carrinho");
+    let total = 0;
+
+    if (carrinho.length === 0) {
+        area.innerHTML = '<div class="vazio">Seu carrinho está vazio.</div>';
+    } else {
+        area.innerHTML = "";
+
+        carrinho.forEach(item => {
+            let subtotal = item.preco * item.quantidade;
+            total += subtotal;
+
+            let linha = document.createElement("div");
+            linha.className = "item-carrinho";
+
+            let descricao = document.createElement("span");
+            descricao.textContent =
+                item.nome + " — R$ " + subtotal.toFixed(2).replace(".", ",");
+
+            let controles = document.createElement("div");
+            controles.className = "quantidade";
+
+            let menos = document.createElement("button");
+            menos.textContent = "−";
+            menos.onclick = () => alterarQuantidade(item.id, -1);
+
+            let qtd = document.createElement("strong");
+            qtd.textContent = " " + item.quantidade + " ";
+
+            let mais = document.createElement("button");
+            mais.textContent = "+";
+            mais.onclick = () => alterarQuantidade(item.id, 1);
+
+            controles.append(menos, qtd, mais);
+            linha.append(descricao, controles);
+            area.appendChild(linha);
+        });
+    }
+
+    let totalComEntrega = total + taxaEntregaAtual;
+
+    document.getElementById("total").textContent =
+        totalComEntrega.toFixed(2).replace(".", ",");
+
+    let quantidadeTotal = carrinho.reduce(
+        (soma, item) => soma + item.quantidade, 0
+    );
+
+    document.getElementById("contador-carrinho").textContent = quantidadeTotal;
+}
+function mostrarDadosCliente() {
+    if (carrinho.length === 0) {
+        alert("Adicione produtos antes de finalizar a compra.");
+        return;
+    }
+
+    document.getElementById("dados-cliente").style.display = "block";
+
+    document.getElementById("dados-cliente").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+    let pedidoRegistrado = null;
+
+async function finalizarCompra() {
+    if (carrinho.length === 0) {
+        alert("Adicione pelo menos um produto ao pedido.");
+        return;
+    }
+
+    let nome = document.getElementById("nome").value.trim();
+    let telefone = document.getElementById("telefone").value.trim();
+    let endereco = document.getElementById("endereco").value.trim();
+    let pagamento = document.getElementById("pagamento").value;
+
+    if (!nome || !telefone || !endereco) {
+        alert("Preencha seu nome, telefone e endereço.");
+        return;
+    }
+
+    if (!pagamento) {
+        alert("Selecione a forma de pagamento.");
+        return;
+    }
+
+    let precisaTroco = "Não";
+    let valorTroco = "";
+
+    if (pagamento === "Dinheiro") {
+        precisaTroco = document.getElementById("precisa-troco").value;
+
+        if (precisaTroco === "Sim") {
+            valorTroco = document.getElementById("troco").value;
+
+            let total = carrinho.reduce(
+                (soma, item) => soma + item.preco * item.quantidade, 0
+            );
+
+            if (!valorTroco || Number(valorTroco) <= total) {
+                alert("Informe um valor de troco maior que o total do pedido.");
+                return;
+            }
+        }
+    }
+
+   let dadosPedido = {
+    nome: nome,
+    telefone: telefone,
+    endereco: endereco,
+    cep: document.getElementById("cep").value.replace(/\D/g, ""),
+    taxa_entrega: taxaEntregaAtual,
+    pagamento: pagamento,
+    precisa_troco: precisaTroco,
+    valor_troco: valorTroco,
+    itens: carrinho.map(item => ({
+        id: item.id,
+        quantidade: item.quantidade
+    }))
+};
+
+    try {
+        const resposta = await fetch("/pedidos/receber/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(dadosPedido)
+        });
+
+        const resultado = await resposta.json();
+
+        if (!resposta.ok) {
+            alert("Não foi possível registrar o pedido: " + resultado.erro);
+            return;
+        }
+
+        pedidoRegistrado = {
+            id: resultado.pedido_id,
+            dados: dadosPedido
+        };
+
+        alert("Pedido #" + resultado.pedido_id + " registrado com sucesso!");
+
+    } catch (erro) {
+        alert("Erro ao registrar o pedido. Verifique sua conexão.");
+        console.error(erro);
+    }
+}
+
+
+function enviarPedidoWhatsApp() {
+    if (!pedidoRegistrado) {
+        alert("Primeiro clique em FINALIZAR COMPRA.");
+        return;
+    }
+
+    let dados = pedidoRegistrado.dados;
+
+    let total = carrinho.reduce(
+        (soma, item) => soma + item.preco * item.quantidade, 0
+    );
+
+    let mensagem = "Olá! Gostaria de fazer um pedido:\n\n";
+
+    carrinho.forEach(item => {
+        mensagem += item.quantidade + "x " + item.nome +
+            " — R$ " +
+            (item.preco * item.quantidade).toFixed(2).replace(".", ",") +
+            "\n";
+    });
+
+    mensagem += "\nTotal: R$ " + total.toFixed(2).replace(".", ",");
+    mensagem += "\n\nNúmero do pedido: #" + pedidoRegistrado.id;
+    mensagem += "\nNome: " + dados.nome;
+    mensagem += "\nTelefone: " + dados.telefone;
+    mensagem += "\nEndereço: " + dados.endereco;
+    mensagem += "\nForma de pagamento: " + dados.pagamento;
+
+    if (dados.pagamento === "Dinheiro") {
+        if (dados.precisa_troco === "Sim") {
+            mensagem += "\nTroco para: R$ " + dados.valor_troco;
+        } else {
+            mensagem += "\nNão precisa de troco.";
+        }
+    }
+
+    let whatsapp = "5517996035086";
+
+    window.open(
+        "https://wa.me/" + whatsapp + "?text=" + encodeURIComponent(mensagem),
+        "_blank"
+    );
+}
+</script>
+
+</body>
+</html>

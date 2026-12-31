@@ -1,0 +1,488 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrada de Mercadorias</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 18px;
+    font-family: Arial, sans-serif;
+    background: #f3f5f8;
+    color: #252a34;
+}
+
+header {
+    background: #202124;
+    color: white;
+    padding: 13px 20px;
+    border-radius: 9px;
+    margin-bottom: 15px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 21px;
+}
+
+header p {
+    margin: 4px 0 0;
+    color: #ccc;
+    font-size: 12px;
+}
+
+.card {
+    background: white;
+    padding: 17px;
+    border-radius: 9px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px #0000000c;
+}
+
+h2 {
+    margin: 0 0 15px;
+    font-size: 16px;
+    border-left: 4px solid #f47716;
+    padding-left: 9px;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 5px;
+    color: #555;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 8px 9px;
+    border: 1px solid #d8dce2;
+    border-radius: 5px;
+    font-size: 13px;
+    background: white;
+}
+
+.campos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.campo {
+    min-width: 0;
+}
+
+.erro {
+    color: #c62828;
+    font-size: 12px;
+}
+
+.divisor {
+    border: 0;
+    border-top: 1px solid #eee;
+    margin: 18px 0;
+}
+
+.tabela-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 650px;
+}
+
+th {
+    background: #f3f5f8;
+    color: #555;
+    font-size: 12px;
+    text-align: left;
+    padding: 10px 8px;
+}
+
+td {
+    padding: 7px 8px;
+    border-bottom: 1px solid #eee;
+}
+
+td input, td select {
+    padding: 7px;
+    font-size: 12px;
+}
+
+.adicionar-item {
+    background: #30343b;
+    color: white;
+    border: 0;
+    padding: 9px 14px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 12px;
+    font-size: 12px;
+}
+
+.adicionar-item:hover {
+    background: #454b55;
+}
+
+.resumo-area {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.resumo-compra {
+    width: 350px;
+    max-width: 100%;
+    background: #f7f8fa;
+    border: 1px solid #e4e6eb;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.resumo-compra h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+}
+
+.resumo-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 12px;
+}
+
+.resumo-linha label {
+    margin: 0;
+}
+
+.resumo-linha input {
+    width: 105px;
+    text-align: right;
+}
+.total-nf {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 850px) {
+    .resumo-compra {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .resumo-compra {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.resumo-compra {
+    width: 350px;
+    max-width: 100%;
+    background: #f7f8fa;
+    border: 1px solid #e4e6eb;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.resumo-compra h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+}
+
+.resumo-linha {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 9px;
+    font-size: 12px;
+}
+
+.resumo-linha label {
+    margin: 0;
+}
+
+.resumo-linha input {
+    width: 105px;
+    text-align: right;
+}
+
+.total-nf {
+    border-top: 1px solid #ccc;
+    padding-top: 12px;
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    color: #16803c;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.botao-salvar {
+    background: #f47716;
+    color: white;
+    border: 0;
+    border-radius: 6px;
+    padding: 11px 22px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.botao-salvar:hover {
+    background: #dc650c;
+}
+
+@media (max-width: 850px) {
+    .campos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    body {
+        padding: 9px;
+    }
+
+    .campos {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>Entrada de Mercadorias</h1>
+    <p>Registro de compras e entrada no estoque</p>
+</header>
+
+<section class="card">
+
+<h2>Dados da compra</h2>
+
+<form method="post">
+{% csrf_token %}
+
+<div class="campos">
+
+    <div class="campo">
+        <label>Fornecedor</label>
+        {{ form.fornecedor }}
+        <div class="erro">{{ form.fornecedor.errors }}</div>
+    </div>
+
+    <div class="campo">
+        <label>Data da compra</label>
+        {{ form.data }}
+        <div class="erro">{{ form.data.errors }}</div>
+    </div>
+
+    <div class="campo">
+        <label>Documento fiscal</label>
+        {{ form.tem_nota }}
+        <div class="erro">{{ form.tem_nota.errors }}</div>
+    </div>
+
+    <div class="campo">
+        <label>Número da nota fiscal</label>
+        {{ form.numero_nota }}
+        <div class="erro">{{ form.numero_nota.errors }}</div>
+    </div>
+
+</div>
+
+<hr class="divisor">
+
+<h2>Produtos recebidos</h2>
+
+{{ formset.management_form }}
+
+<div class="tabela-container">
+<table>
+<thead>
+<tr>
+    <th>Produto</th>
+    <th>Quantidade</th>
+    <th>Custo unitário</th>
+</tr>
+</thead>
+
+<tbody id="itens-compra">
+
+{% for item_form in formset %}
+<tr>
+    <td>
+        {{ item_form.ingrediente }}
+        <div class="erro">{{ item_form.ingrediente.errors }}</div>
+    </td>
+    <td>
+        {{ item_form.quantidade }}
+        <div class="erro">{{ item_form.quantidade.errors }}</div>
+    </td>
+    <td>
+        {{ item_form.custo_unitario }}
+        <div class="erro">{{ item_form.custo_unitario.errors }}</div>
+    </td>
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+
+<template id="modelo-item">
+<tr>
+    <td>
+        {{ formset.empty_form.ingrediente }}
+    </td>
+    <td>
+        {{ formset.empty_form.quantidade }}
+    </td>
+    <td>
+        {{ formset.empty_form.custo_unitario }}
+    </td>
+</tr>
+</template>
+
+<button type="button" class="adicionar-item" onclick="adicionarItem()">
+    + Adicionar produto
+</button>
+
+<hr class="divisor">
+
+<h2>Impostos e despesas da compra</h2>
+
+<div class="resumo-area">
+<div class="resumo-compra">
+
+    <h3>Resumo financeiro</h3>
+
+    <div class="resumo-linha">
+        <label>Valor dos produtos</label>
+        <strong id="valor-produtos">R$ 0,00</strong>
+    </div>
+
+    <div class="resumo-linha">
+        <label>Desconto</label>
+        {{ form.desconto }}
+    </div>
+
+    <div class="resumo-linha">
+        <label>Frete</label>
+        {{ form.frete }}
+    </div>
+
+    <div class="resumo-linha">
+        <label>Impostos</label>
+        {{ form.imposto }}
+    </div>
+
+    <div class="resumo-linha">
+        <label>Seguro</label>
+        {{ form.seguro }}
+    </div>
+
+    <div class="resumo-linha">
+        <label>Outras despesas</label>
+        {{ form.outras_despesas }}
+    </div>
+
+    <div class="total-nf">
+        <span>TOTAL DA COMPRA</span>
+        <span id="total-nf">R$ 0,00</span>
+    </div>
+
+</div>
+</div>
+
+<div class="erro">
+    {{ formset.non_form_errors }}
+</div>
+
+<button type="submit" class="botao-salvar">
+    Salvar compra
+</button>
+
+</form>
+</section>
+
+<script>
+function adicionarItem() {
+    const total = document.getElementById("id_itens-TOTAL_FORMS");
+    const numero = parseInt(total.value);
+
+    const modelo = document.getElementById("modelo-item");
+    const novoItem = modelo.innerHTML.replace(/__prefix__/g, numero);
+
+    document.getElementById("itens-compra").insertAdjacentHTML(
+        "beforeend",
+        novoItem
+    );
+
+    total.value = numero + 1;
+}
+
+function numero(valor) {
+    return parseFloat(
+        (valor || "0").toString().replace(",", ".")
+    ) || 0;
+}
+
+function moeda(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+function calcularCompra() {
+    let produtos = 0;
+
+    document.querySelectorAll("#itens-compra tr").forEach(linha => {
+        const quantidade = linha.querySelector('[name$="-quantidade"]');
+        const custo = linha.querySelector('[name$="-custo_unitario"]');
+
+        if (quantidade && custo) {
+            produtos += numero(quantidade.value) *
+                        numero(custo.value);
+        }
+    });
+
+    const desconto = numero(document.getElementById("id_desconto").value);
+    const frete = numero(document.getElementById("id_frete").value);
+    const imposto = numero(document.getElementById("id_imposto").value);
+    const seguro = numero(document.getElementById("id_seguro").value);
+    const outras = numero(document.getElementById("id_outras_despesas").value);
+
+    const total = produtos - desconto + frete +
+                  imposto + seguro + outras;
+
+    document.getElementById("valor-produtos").textContent = moeda(produtos);
+    document.getElementById("total-nf").textContent = moeda(total);
+}
+
+document.querySelector("form").addEventListener("input", calcularCompra);
+
+calcularCompra();
+</script>
+
+</body>
+</html>

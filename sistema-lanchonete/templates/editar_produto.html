@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Editar produto - Lanchonete</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f6f8;
+            color: #24262b;
+        }
+
+        header {
+            background: #202124;
+            padding: 20px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        header strong {
+            color: #ff8a26;
+            font-size: 24px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+        }
+
+        main {
+            max-width: 900px;
+            margin: auto;
+            padding: 28px;
+        }
+
+        h1 { margin: 0 0 8px; }
+
+        .sub { color: #666; }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-top: 20px;
+            box-shadow: 0 3px 12px #0000000a;
+        }
+
+        .campos {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input:not([type="checkbox"]) {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input[type="file"] {
+            margin-top: 8px;
+        }
+
+        .foto-atual {
+            margin: 15px 0;
+        }
+
+        .foto-atual img {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 12px;
+        }
+
+        .ativo {
+            margin-top: 20px;
+        }
+
+        .ativo label {
+            display: inline;
+        }
+
+        button {
+            margin-top: 24px;
+            background: #f47716;
+            color: white;
+            border: 0;
+            border-radius: 10px;
+            padding: 14px 24px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover { background: #d96208; }
+
+        .cancelar {
+            display: inline-block;
+            margin-left: 12px;
+            color: #555;
+            text-decoration: none;
+        }
+
+        .erro { color: #b42318; }
+
+        @media (max-width: 600px) {
+            main { padding: 16px; }
+            .card { padding: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <strong>Lanchonete</strong>
+    <a href="{% url 'cardapio' %}">Voltar ao cardápio</a>
+</header>
+
+<main>
+
+    <h1>Editar produto</h1>
+    <p class="sub">Altere as informações do produto cadastrado.</p>
+
+    <section class="card">
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <div class="erro">{{ form.non_field_errors }}</div>
+
+            <div class="campos">
+
+                <div>
+                    <label>Nome</label>
+                    {{ form.nome }}
+                    <div class="erro">{{ form.nome.errors }}</div>
+                </div>
+
+                <div>
+                    <label>Categoria</label>
+                    {{ form.categoria }}
+                    <div class="erro">{{ form.categoria.errors }}</div>
+                </div>
+
+                <div>
+                    <label>Preço de venda (R$)</label>
+                    {{ form.preco }}
+                    <div class="erro">{{ form.preco.errors }}</div>
+                </div>
+
+                <div>
+                    <label>Custo unitário (R$)</label>
+                    {{ form.custo }}
+                    <div class="erro">{{ form.custo.errors }}</div>
+                </div>
+
+                <div>
+                    <label>Margem desejada (%)</label>
+                    {{ form.margem_desejada }}
+                    <div class="erro">{{ form.margem_desejada.errors }}</div>
+                </div>
+
+            </div>
+
+            <div class="foto-atual">
+                <label>Foto atual do produto</label>
+
+                {% if produto.foto %}
+                    <img src="{{ produto.foto.url }}" alt="{{ produto.nome }}">
+                {% else %}
+                    <p>Nenhuma foto cadastrada.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label>Alterar foto do produto</label>
+                {{ form.foto }}
+                <div class="erro">{{ form.foto.errors }}</div>
+            </div>
+
+            <div class="ativo">
+                {{ form.ativo }}
+                <label for="{{ form.ativo.id_for_label }}">Produto ativo</label>
+                <div class="erro">{{ form.ativo.errors }}</div>
+            </div>
+
+            <button type="submit">Salvar alterações</button>
+
+            <a class="cancelar" href="{% url 'cardapio' %}">
+                Cancelar
+            </a>
+
+        </form>
+
+    </section>
+
+</main>
+
+</body>
+</html>

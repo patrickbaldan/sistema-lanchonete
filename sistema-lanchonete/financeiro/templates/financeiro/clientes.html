@@ -1,0 +1,690 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>clientes - Financeiro</title>
+
+    <style>
+
+.cliente-selecionado {
+    margin-top: 15px;
+    padding: 14px 18px;
+    background: #fff7f0;
+    border: 1px solid #f47716;
+    border-radius: 8px;
+}
+
+.cliente-selecionado h3 {
+    margin: 0 0 10px;
+    color: #b95716;
+    font-size: 15px;
+}
+
+.cliente-selecionado p {
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+        * { box-sizing: border-box; }
+
+        body {
+    margin: 0;
+    padding: 15px 20px;
+    font-family: Arial, sans-serif;
+    background: #f5f6f8;
+    color: #24262b;
+    height: 100vh;
+    overflow: hidden;
+}
+
+        header {
+    background: #202124;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+}
+
+header h1 {
+    margin: 0;
+    color: #ff8a26;
+    font-size: 21px;
+}
+
+        header p { margin: 0; color: #ddd; }
+
+        .card {
+    background: white;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px #0000000d;
+}
+
+        h2 {
+            margin-top: 0;
+            border-left: 4px solid #f47716;
+            padding-left: 10px;
+        }
+
+ .campos {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px 12px;
+}
+
+.campo {
+    min-width: 0;
+}
+
+.span-2 {
+    grid-column: span 2;
+}
+
+.span-4 {
+    grid-column: span 4;
+}
+
+.campos input:not([type="checkbox"]),
+.campos select,
+.campos textarea {
+    width: 100%;
+    padding: 7px 9px;
+    height: 34px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 13px;
+}
+
+input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    padding: 0;
+    cursor: pointer;
+    accent-color: #f47716;
+}
+
+.campos textarea {
+    height: 55px;
+    resize: vertical;
+}
+
+.campos label {
+    margin-bottom: 4px;
+    font-size: 12px;
+}
+
+@media (max-width: 750px) {
+    .campos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .span-4 {
+        grid-column: span 2;
+    }
+}
+
+@media (max-width: 480px) {
+    .campos {
+        grid-template-columns: 1fr;
+    }
+
+    .span-2,
+    .span-4 {
+        grid-column: span 1;
+    }
+}
+
+        label {
+            display: block;
+            color: #b95716;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .botao {
+            border: 0;
+            padding: 11px 17px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            margin-top: 15px;
+        }
+        .botao-excluir {
+    background: #ffe8e8;
+    color: #c62828;
+    border: 1px solid #e8bcbc;
+    padding: 9px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 12px;
+}
+
+        .laranja { background: #f47716; color: white; }
+        .cinza { background: #555; color: white; }
+        .editar { background: #fff0e3; color: #c75b12; }
+        .excluir { background: #ffe8e8; color: #c62828; }
+
+        .pesquisar {
+            background: #fff0e3;
+            color: #c75b12;
+            border: 1px solid #f47716;
+        }
+
+        /* JANELA DE PESQUISA */
+        .fundo-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #0009;
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .janela-modal {
+            background: white;
+            width: 100%;
+            max-width: 520px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 5px 25px #0003;
+        }
+
+        .topo-modal {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .topo-modal h2 {
+            margin: 0;
+        }
+
+        .fechar {
+            border: 0;
+            background: none;
+            font-size: 25px;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .campo-pesquisa {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .campo-pesquisa input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .campo-pesquisa button {
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .resultado {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 9px;
+        }
+
+        .linha-cliente {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+
+        .linha-cliente strong {
+            color: #303238;
+            font-size: 14px;
+        }
+
+        .status {
+            color: #16803c;
+            font-size: 12px;
+        }
+
+        .status.inativo {
+            color: #c62828;
+        }
+
+        
+.acoes-cliente {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.acoes-cliente .botao-selecionar {
+    display: inline-block;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 12px;
+    border: 0;
+    border-radius: 5px;
+    background: #f47716;
+    color: white;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+
+        .mensagem-vazia {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        @media(max-width: 650px) {
+            body { padding: 12px; }
+            .card { padding: 15px; }
+        }
+
+
+.modal-confirmacao {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #0008;
+    z-index: 2000;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 70px;
+}
+
+.janela-confirmacao {
+    background: white;
+    width: 90%;
+    max-width: 400px;
+    padding: 22px;
+    border-radius: 12px;
+    box-shadow: 0 5px 25px #0004;
+}
+
+.janela-confirmacao h3 {
+    margin-top: 0;
+    color: #c62828;
+}
+
+.botoes-confirmacao {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+    </style>
+</head>
+
+<body>
+
+<header class="cabecalho-compacto" style="display:flex; justify-content:space-between; align-items:center;">
+    <h1>🟠 clientes</h1>
+
+    <a href="{% url 'painel' %}" class="botao cinza"
+       style="margin:0; text-decoration:none;">
+        ← Voltar
+    </a>
+</header>
+
+<section class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+    <h2 style="margin:0;">
+        {% if cliente_editar %}
+            Editar cliente
+        {% else %}
+            Novo cliente
+        {% endif %}
+    </h2>
+    
+</div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {% if cliente_editar %}
+            <input type="hidden" name="cliente_id"
+                   value="{{ cliente_editar.id }}">
+        {% endif %}
+
+        
+
+    <div class="campos">
+
+    <div class="campo span-2">
+        <label>Nome do cliente</label>
+        {{ form.nome }}
+    </div>
+
+    <div class="campo span-2">
+        <label>CPF / CNPJ</label>
+        {{ form.documento }}
+    </div>
+
+    <div class="campo span-2">
+        <label>Inscricao Estadual</label>
+        {{ form.inscricao_estadual }}
+    </div>
+
+    <div class="campo span-2">
+        <label>Telefone</label>
+        {{ form.telefone }}
+    </div>
+
+    <div class="campo span-2">
+        <label>WhatsApp</label>
+        {{ form.whatsapp }}
+    </div>
+
+    <div class="campo span-4">
+        <label>E-mail</label>
+        {{ form.email }}
+    </div>
+
+    <div class="campo">
+        <label>CEP</label>
+        {{ form.cep }}
+    </div>
+
+    <div class="campo span-2">
+        <label>Rua / Endereço</label>
+        {{ form.endereco }}
+    </div>
+
+    <div class="campo">
+        <label>Número</label>
+        {{ form.numero }}
+    </div>
+
+    <div class="campo">
+        <label>Bairro</label>
+        {{ form.bairro }}
+    </div>
+
+    <div class="campo span-2">
+        <label>Cidade</label>
+        {{ form.cidade }}
+    </div>
+
+    <div class="campo">
+        <label>UF</label>
+        {{ form.estado }}
+    </div>
+
+    <div class="campo span-4">
+        <label>Observações</label>
+        {{ form.observacoes }}
+    </div>
+
+</div>
+
+<div id="clienteSelecionado" class="cliente-selecionado" style="display: none;">
+    <h3>cliente selecionado</h3>
+
+    <p><strong>Nome:</strong> <span id="selecionadoNome"></span></p>
+    <p><strong>Telefone:</strong> <span id="selecionadoTelefone"></span></p>
+    <p><strong>CPF / CNPJ:</strong> <span id="selecionadoDocumento"></span></p>
+
+    <button type="button" class="botao-excluir"
+            onclick="excluirclienteSelecionado()">
+        Excluir cliente
+    </button>
+</div>
+
+
+
+       <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-top:-5px;"></div>
+
+    <div style="display:flex; gap:8px; align-items:center;">
+
+    <a href="{% url 'clientes' %}" class="botao editar" style="margin:0;">
+        + Cadastrar cliente
+    </a>
+
+    <button type="submit" class="botao laranja" style="margin:0;">
+        Salvar
+    </button>
+
+    <button type="button" class="botao pesquisar"
+            style="margin:0;"
+            onclick="abrirPesquisa()">
+        🔎 Pesquisar
+    </button>
+
+    {% if cliente_editar %}
+        <button type="button" class="botao-excluir"
+                style="margin:0;"
+                onclick="excluirclienteSelecionado()">
+            Excluir
+        </button>
+
+        <a href="{% url 'clientes' %}" class="botao cinza"
+           style="margin:0;">
+            Cancelar
+        </a>
+    {% endif %}
+
+</div>
+    <div style="display:flex; align-items:center; gap:8px; padding-top:5px;">
+
+    <label for="{{ form.ativo.id_for_label }}" style="margin:0;">
+        Ativo
+    </label>
+
+    {{ form.ativo }}
+
+</div>
+</div>
+
+</form>
+
+
+<!-- JANELA DE PESQUISA -->
+<div class="fundo-modal" id="modalPesquisa">
+    <div class="janela-modal">
+
+        <div class="topo-modal">
+            <h2>🔎 Pesquisar cliente</h2>
+            <button type="button" class="fechar"
+                    onclick="fecharPesquisa()">×</button>
+        </div>
+
+        <form method="get" class="campo-pesquisa">
+            <input
+                type="text"
+                name="busca"
+                value="{{ busca }}"
+                placeholder="Nome, telefone ou CPF/CNPJ..."
+                autofocus
+            >
+
+            <button type="submit" class="botao laranja">
+                Pesquisar
+            </button>
+        </form>
+
+        {% if busca %}
+           
+{% for cliente in clientes %}
+    <div class="resultado">
+
+        <div class="linha-cliente">
+            <strong>{{ cliente.nome }}</strong>
+
+            <span>
+                {{ cliente.telefone|default:"Sem telefone" }}
+            </span>
+
+            <span class="status {% if not cliente.ativo %}inativo{% endif %}">
+                {% if cliente.ativo %}
+                    Ativo
+                {% else %}
+                    Inativo
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="acoes-cliente">
+            <button
+                type="button"
+                class="botao-selecionar"
+                onclick="selecionarcliente(
+                    '{{ cliente.nome|escapejs }}',
+                    '{{ cliente.telefone|escapejs }}',
+                    '{{ cliente.documento|escapejs }}',
+                    '{{ cliente.id }}'
+                )">
+                Selecionar
+            </button>
+
+            <a href="{% url 'clientes' %}?editar={{ cliente.id }}"
+               class="botao-selecionar">
+                Editar
+            </a>
+        </div>
+       
+    </div>
+{% empty %}
+    <div class="mensagem-vazia">
+        Nenhum cliente encontrado.
+    </div>
+{% endfor %}
+
+        {% else %}
+            <div class="mensagem-vazia">
+                Digite algo para pesquisar clientes.
+            </div>
+        {% endif %}
+
+    </div>
+</div>
+<script>
+function abrirPesquisa() {
+    document.getElementById("modalPesquisa").style.display = "flex";
+}
+
+function fecharPesquisa() {
+    document.getElementById("modalPesquisa").style.display = "none";
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("busca");
+    window.history.replaceState({}, "", url);
+}
+
+function selecionarcliente(nome, telefone, documento, id) {
+    window.location.href = "{% url 'clientes' %}?editar=" + id;
+}
+
+let clienteSelecionadoId = "{% if cliente_editar %}{{ cliente_editar.id }}{% endif %}";
+
+function excluirclienteSelecionado() {
+    if (!clienteSelecionadoId) {
+        alert("Selecione um cliente primeiro.");
+        return;
+    }
+
+    if (confirm("Deseja realmente excluir este cliente?")) {
+        confirmarExclusao();
+    }
+}
+
+function confirmarExclusao() {
+    const formulario = document.createElement("form");
+    formulario.method = "POST";
+    formulario.action = "{% url 'clientes' %}";
+
+    const csrf = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+
+    formulario.innerHTML = `
+        <input type="hidden" name="csrfmiddlewaretoken" value="${csrf}">
+        <input type="hidden" name="cliente_id" value="${clienteSelecionadoId}">
+        <input type="hidden" name="acao" value="excluir">
+    `;
+
+    document.body.appendChild(formulario);
+    formulario.submit();
+}
+
+document.getElementById("modalPesquisa").addEventListener("click", function(event) {
+    if (event.target === this) {
+        fecharPesquisa();
+    }
+});
+
+{% if busca %}
+    abrirPesquisa();
+{% endif %}
+</script>
+<script>
+const campoCep = document.getElementById("id_cep");
+
+if (campoCep) {
+
+    async function buscarCep() {
+        const cep = campoCep.value.replace(/\D/g, "");
+
+        if (cep.length !== 8) {
+            alert("Digite um CEP com 8 números.");
+            return;
+        }
+
+        try {
+            const resposta = await fetch(
+                "https://viacep.com.br/ws/" + cep + "/json/"
+            );
+
+            const dados = await resposta.json();
+
+            if (dados.erro) {
+                alert("CEP não encontrado.");
+                return;
+            }
+
+            document.getElementById("id_endereco").value = dados.logradouro || "";
+            document.getElementById("id_bairro").value = dados.bairro || "";
+            document.getElementById("id_cidade").value = dados.localidade || "";
+            document.getElementById("id_estado").value = dados.uf || "";
+
+        } catch (erro) {
+            alert("Erro ao consultar o CEP.");
+            console.error(erro);
+        }
+    }
+
+    campoCep.addEventListener("blur", buscarCep);
+
+    campoCep.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            buscarCep();
+        }
+    });
+}
+</script>
+</body>
+</html>

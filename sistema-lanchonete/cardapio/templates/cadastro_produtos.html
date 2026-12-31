@@ -1,0 +1,581 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro de Produtos - Lanchonete</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f3f5f8;
+    color: #252832;
+}
+
+header {
+    background: #202124;
+    padding: 20px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header strong {
+    color: #ff8a26;
+    font-size: 25px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+}
+
+main {
+    max-width: 1350px;
+    margin: auto;
+    padding: 30px;
+}
+
+.subtitulo {
+    color: #737782;
+    margin-top: -8px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    margin-top: 22px;
+    box-shadow: 0 3px 14px #0000000a;
+}
+
+.card h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+.secao-titulo {
+    font-size: 15px;
+    color: #e66c12;
+    font-weight: bold;
+    margin: 25px 0 15px;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.campos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.campo label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d8dce3;
+    border-radius: 8px;
+    font-size: 14px;
+    background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #f47716;
+}
+
+textarea {
+    min-height: 45px;
+    resize: vertical;
+}
+
+.resultado {
+    background: #fff7f0;
+    border: 1px solid #ffd9bd;
+    font-weight: bold;
+    color: #b9570b;
+}
+
+.checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.checkbox input {
+    width: auto;
+}
+
+.botoes {
+    display: flex;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.gravar {
+    background: #ed7418;
+    color: white;
+}
+
+.cancelar {
+    background: #e8ebef;
+    color: #333;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.pesquisa {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.pesquisa input {
+    max-width: 420px;
+}
+
+.pesquisa button {
+    background: #292d35;
+    color: white;
+}
+
+.tabela {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 950px;
+}
+
+th, td {
+    padding: 14px 12px;
+    text-align: left;
+    border-bottom: 1px solid #edf0f3;
+    font-size: 13px;
+}
+
+th {
+    background: #f5f6f8;
+    color: #555b66;
+    font-size: 12px;
+}
+
+.acoes {
+    display: flex;
+    gap: 7px;
+}
+
+.editar {
+    background: #2878c8;
+    color: white;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+}
+
+.excluir {
+    background: #dc3545;
+    color: white;
+    padding: 8px 12px;
+}
+
+.status {
+    font-weight: bold;
+}
+
+.ativo { color: #16834a; }
+.inativo { color: #b42318; }
+
+.mensagem {
+    padding: 13px;
+    margin-top: 12px;
+    border-radius: 8px;
+    background: #fff3e8;
+}
+
+.erro {
+    color: #b42318;
+    font-size: 12px;
+}
+
+@media(max-width: 800px) {
+    main { padding: 15px; }
+    .campos { grid-template-columns: 1fr; }
+    .pesquisa { flex-direction: column; }
+    .botoes { flex-wrap: wrap; }
+}
+.modal-pesquisa {
+    display: none;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.conteudo-pesquisa {
+    background: white;
+    width: 100%;
+    max-width: 950px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.25);
+}
+
+.topo-pesquisa {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.topo-pesquisa button {
+    border: none;
+    background: #eee;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header style="display:none;"></header>
+
+<main>
+
+<div style="display:flex; justify-content:space-between; align-items:center; gap:25px;">
+    <div>
+        <h1>Cadastro de Produtos</h1>
+        <p class="subtitulo">Gestão de produtos, custos e preços de venda.</p>
+    </div>
+    
+
+    <button type="button" class="gravar"
+            style="margin:0; white-space:nowrap;"
+            onclick="alternarPesquisa()">
+        🔎 PESQUISAR PRODUTOS
+        </button>
+        <a href="/"
+   style="display:inline-block; background:#222; color:white;
+          padding:12px 20px; border-radius:8px;
+          text-decoration:none; font-weight:bold; margin-left:10px;">
+    VOLTAR AO INÍCIO
+</a>
+    
+</div>
+
+
+{% if messages %}
+    {% for message in messages %}
+        <div class="mensagem">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
+<section class="card">
+
+<h2>
+    {% if produto_editar %}
+        Editar produto: {{ produto_editar.nome }}
+    {% else %}
+        Novo cadastro de produto
+    {% endif %}
+</h2>
+
+<form method="post">
+{% csrf_token %}
+
+{% if produto_editar %}
+    <input type="hidden" name="acao" value="editar">
+    <input type="hidden" name="produto_id" value="{{ produto_editar.id }}">
+{% else %}
+    <input type="hidden" name="acao" value="adicionar">
+{% endif %}
+
+<div class="secao-titulo">DADOS DO PRODUTO</div>
+
+<div class="campos">
+
+    <div class="campo">
+        <label>Código</label>
+        {{ form.codigo }}
+        <div class="erro">{{ form.codigo.errors }}</div>
+    </div>
+
+    <div class="campo">
+        <label>Nome do produto *</label>
+        {{ form.nome }}
+        <div class="erro">{{ form.nome.errors }}</div>
+    </div>
+
+    <div class="campo">
+    <label>Unidade de medida</label>
+    <select name="unidade" id="id_unidade">
+        <option value="UN" {% if form.unidade.value == "UN" %}selected{% endif %}>UN - Unidade</option>
+        <option value="KG" {% if form.unidade.value == "KG" %}selected{% endif %}>KG - Quilograma</option>
+        <option value="G" {% if form.unidade.value == "G" %}selected{% endif %}>G - Grama</option>
+        <option value="L" {% if form.unidade.value == "L" %}selected{% endif %}>L - Litro</option>
+        <option value="ML" {% if form.unidade.value == "ML" %}selected{% endif %}>ML - Mililitro</option>
+        <option value="PT" {% if form.unidade.value == "PT" %}selected{% endif %}>PT - Pacote</option>
+        <option value="CX" {% if form.unidade.value == "CX" %}selected{% endif %}>CX - Caixa</option>
+        <option value="FD" {% if form.unidade.value == "FD" %}selected{% endif %}>FD - Fardo</option>
+    </select>
+</div>
+
+    <div class="campo" style="grid-column: span 2;">
+        <label>Descrição</label>
+        {{ form.descricao }}
+    </div>
+
+    <div class="campo">
+        <label>Produto ativo</label>
+        <div class="checkbox">
+            {{ form.ativo }}
+            <span>Disponível para utilização</span>
+        </div>
+    </div>
+
+</div>
+
+
+
+<div class="campos">
+
+    <div class="campo">
+        <label>Quantidade de compra</label>
+        {{ form.quantidade_compra }}
+    </div>
+
+    <div class="campo">
+        <label>Custo unitário (R$)</label>
+        {{ form.custo_unitario }}
+    </div>
+
+    <div class="campo">
+        <label>Custo total (R$)</label>
+        <input type="text" id="custo_total" class="resultado" readonly>
+    </div>
+
+    <div class="campo">
+        <label>Margem de lucro (%)</label>
+        <input type="text" id="margem_lucro" class="resultado" readonly>
+    </div>
+
+    <div class="campo">
+        <label>Preço de venda (R$)</label>
+        {{ form.preco_venda }}
+    </div>
+
+    
+</div>
+
+<div class="erro">{{ form.non_field_errors }}</div>
+
+<div class="botoes">
+    <button type="submit" class="gravar">
+        {% if produto_editar %}
+            GRAVAR ALTERAÇÕES
+        {% else %}
+            GRAVAR PRODUTO
+        {% endif %}
+    </button>
+
+    {% if produto_editar %}
+        <a href="{% url 'cadastro_produtos' %}" class="cancelar">
+            Cancelar edição
+        </a>
+    {% endif %}
+</div>
+
+</form>
+</section>
+<div id="janela-pesquisa" class="modal-pesquisa"
+    style="{% if termo_pesquisa %}display:flex;{% else %}display:none;{% endif %}">
+
+    <div class="conteudo-pesquisa">
+
+        <div class="topo-pesquisa">
+            <h2>Pesquisar produtos cadastrados</h2>
+            <button type="button" onclick="alternarPesquisa()">✕</button>
+        </div>
+
+        <form method="get" class="pesquisa">
+            <input type="text"
+                   name="q"
+                   placeholder="Pesquisar produto pelo nome ou código..."
+                   value="{{ termo_pesquisa }}">
+            <button type="submit">PESQUISAR</button>
+            <a href="{% url 'cadastro_produtos' %}" class="cancelar">Limpar</a>
+        </form>
+
+        {% if termo_pesquisa %}
+        <div class="tabela">
+            <table>
+    <thead>
+        <tr>
+            <th>Código</th>
+            <th>Produto</th>
+            <th>Unidade</th>
+            <th>Preço venda</th>
+            <th>Status</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for produto in produtos %}
+        <tr>
+            <td>{{ produto.codigo|default:"-" }}</td>
+            <td>{{ produto.nome }}</td>
+            <td>{{ produto.unidade }}</td>
+            <td>R$ {{ produto.preco_venda|floatformat:2 }}</td>
+
+            <td>
+                {% if produto.ativo %}
+                    <span class="status ativo">Ativo</span>
+                {% else %}
+                    <span class="status inativo">Inativo</span>
+                {% endif %}
+            </td>
+
+            <td>
+                <div class="acoes">
+                    <a href="{% url 'cadastro_produtos' %}?editar={{ produto.id }}"
+                       class="editar">Editar</a>
+
+                    <form method="post"
+                          onsubmit="return confirm('Deseja excluir este produto?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="acao" value="excluir">
+                        <input type="hidden" name="produto_id" value="{{ produto.id }}">
+                        <button type="submit" class="excluir">Excluir</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+
+        {% empty %}
+        <tr>
+            <td colspan="6">Nenhum produto cadastrado.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+        </div>
+
+    </div>
+</div>
+{% endif %}
+
+
+
+
+</main>
+
+<script>
+function atualizarValores() {
+    const quantidade = parseFloat(
+        document.getElementById("id_quantidade_compra").value
+    ) || 0;
+
+    const custo = parseFloat(
+        document.getElementById("id_custo_unitario").value.replace(",", ".")
+    ) || 0;
+
+    const venda = parseFloat(
+        document.getElementById("id_preco_venda").value.replace(",", ".")
+    ) || 0;
+
+    const total = quantidade * custo;
+
+    const margem = venda > 0
+        ? ((venda - custo) / venda) * 100
+        : 0;
+
+    document.getElementById("custo_total").value =
+        total.toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+
+    document.getElementById("margem_lucro").value =
+        margem.toFixed(2).replace(".", ",") + "%";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("id_quantidade_compra")
+        .addEventListener("input", atualizarValores);
+
+    document.getElementById("id_custo_unitario")
+        .addEventListener("input", atualizarValores);
+
+    document.getElementById("id_preco_venda")
+        .addEventListener("input", atualizarValores);
+    atualizarValores();
+});
+
+function alternarPesquisa() {
+    const janela = document.getElementById("janela-pesquisa");
+
+    if (janela.style.display === "flex") {
+        janela.style.display = "none";
+    } else {
+        janela.style.display = "flex";
+    }
+}
+
+</script>
+<script>
+document.querySelector('form').addEventListener('keydown', function(event) {
+    if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA') {
+        event.preventDefault();
+
+        const campos = Array.from(
+            this.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]), select, textarea')
+        ).filter(campo => !campo.disabled && campo.offsetParent !== null);
+
+        const indice = campos.indexOf(event.target);
+
+        if (indice >= 0 && indice < campos.length - 1) {
+            campos[indice + 1].focus();
+        }
+    }
+});
+</script>
+</body>
+</html>
