@@ -1,4 +1,5 @@
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import views as auth_views
 from django.db import transaction
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
@@ -9,8 +10,28 @@ from cardapio.models import Produto
 from .forms import PedidoForm
 from .models import Pedido, ItemPedido, FaixaCEP, BairroEntrega
 
+from django.contrib.auth import login
+from django.contrib.auth.forms import AuthenticationForm
 
-@staff_member_required
+
+def login_admin(request):
+    if request.method == "POST":
+        form = AuthenticationForm(request, data=request.POST)
+
+        if form.is_valid():
+            usuario = form.get_user()
+
+            if usuario.is_staff:
+                login(request, usuario)
+                return redirect("painel")
+
+            form.add_error(None, "Acesso permitido somente ao administrador.")
+    else:
+        form = AuthenticationForm()
+
+    return render(request, "login_admin.html", {"form": form})
+
+@staff_member_required(login_url="login_admin")
 def novo_pedido(request):
     if request.method == "POST":
         form = PedidoForm(request.POST)
@@ -38,8 +59,7 @@ def novo_pedido(request):
     return render(request, "novo_pedido.html", {
         "form": form,
     })
-
-@staff_member_required
+@staff_member_required(login_url="login_admin")
 def painel(request):
     from django.db.models import Sum
     from django.utils import timezone
@@ -60,7 +80,7 @@ from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
 
 
-@staff_member_required
+@staff_member_required(login_url="login_admin")
 @require_POST
 def finalizar_pedido(request, pedido_id):
     pedido = get_object_or_404(Pedido, id=pedido_id)
@@ -68,7 +88,7 @@ def finalizar_pedido(request, pedido_id):
     pedido.save(update_fields=["status"])
     return redirect("painel")
 
-@staff_member_required
+@staff_member_required(login_url="login_admin")
 def lista_pedidos(request):
     pedidos = Pedido.objects.order_by("-criado_em")
 
@@ -76,7 +96,7 @@ def lista_pedidos(request):
         "pedidos": pedidos,
     })
 
-@staff_member_required
+@staff_member_required(login_url="login_admin")
 def detalhes_pedido(request, pedido_id):
     pedido = get_object_or_404(
         Pedido.objects.prefetch_related("itens__produto"),
@@ -87,7 +107,7 @@ def detalhes_pedido(request, pedido_id):
         "pedido": pedido,
     })
 
-@staff_member_required
+@staff_member_required(login_url="login_admin")
 def atualizar_status_pedido(request, pedido_id):
     if request.method == "POST":
         pedido = get_object_or_404(Pedido, id=pedido_id)
@@ -104,7 +124,7 @@ def atualizar_status_pedido(request, pedido_id):
 
     return redirect("lista_pedidos")
 
-@staff_member_required
+@staff_member_required(login_url="login_admin")
 def cozinha(request):
     pedidos = Pedido.objects.filter(
         status__in=["pendente", "preparo"]
@@ -284,7 +304,7 @@ def consultar_taxa_entrega(request):
         "bairro": regiao.bairro
     })
 
-@staff_member_required
+@staff_member_required(login_url="login_admin")
 def taxas_entrega(request):
     if request.method == "POST":
         acao = request.POST.get("acao")
