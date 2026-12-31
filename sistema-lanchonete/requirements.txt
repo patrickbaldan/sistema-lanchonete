@@ -4,3 +4,6 @@ asgiref==3.14.0
 sqlparse==0.6.1
 tzdata==2026.6
 gunicorn
+whitenoise
+dj-database-url
+psycopg[binary]
