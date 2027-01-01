@@ -44,31 +44,6 @@ class Produto(models.Model):
 
     def __str__(self):
         return self.nome
-    margem_desejada = models.DecimalField(
-        max_digits=5,
-        decimal_places=2,
-        default=30,
-        help_text="Margem desejada em % sobre o preço de venda.",
-    )
-    foto = models.ImageField(
-        upload_to="produtos/",
-        blank=True,
-        null=True,
-    )
-    ativo = models.BooleanField(default=True)
-
-    @property
-    def preco_sugerido(self):
-        if not 0 <= self.margem_desejada < 100:
-            return None
-
-        return (
-            self.custo / (1 - self.margem_desejada / 100)
-        ).quantize(Decimal("0.01"))
-
-    def __str__(self):
-        return self.nome
-
 
 class Ingrediente(models.Model):
     UNIDADES = [

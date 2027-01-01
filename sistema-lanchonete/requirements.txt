@@ -7,3 +7,6 @@ gunicorn
 whitenoise
 dj-database-url
 psycopg[binary]
+cloudinary==1.49.0
+django-cloudinary-storage==0.4.1
+python-dotenv==1.2.5
